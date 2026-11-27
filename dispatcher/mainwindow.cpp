@@ -61,6 +61,44 @@ MainWindow::MainWindow(const QString &student, QWidget *parent)
 
 MainWindow::~MainWindow() { delete ui; }
 
+#ifdef DISPATCHER_SCREENSHOT
+void MainWindow::captureTasks(const QString &fileName,
+                              const QString &outDir) const {
+  try {
+    auto data = QtUtils::FileIO::readAll(fileName);
+    std::stringstream ss;
+    ss.str(QtUtils::Cryptography::decrypt(data, student));
+
+    auto tasks = std::vector<Utils::Task>();
+    for (auto task : Utils::loadTasks(ss)) {
+      tasks.push_back(std::move(task));
+    }
+
+    auto *editable = const_cast<MainWindow *>(this);
+    editable->loadTasks(tasks);
+    editable->resize(1024, 692);
+  } catch (const std::exception &ex) {
+    qCritical() << "capture: не удалось открыть файл задания:" << ex.what();
+    QApplication::quit();
+    return;
+  }
+
+  auto *editable = const_cast<MainWindow *>(this);
+  auto *tabs = editable->ui->tabWidget;
+  for (int i = 0; i < tabs->count(); ++i) {
+    tabs->setCurrentIndex(i);
+    QApplication::processEvents();
+    auto pix = editable->grab();
+    auto path =
+        QDir(outDir).absoluteFilePath(QString("tab%1.png").arg(i + 1));
+    pix.save(path);
+    qInfo() << "capture: saved" << path;
+  }
+
+  QApplication::quit();
+}
+#endif
+
 void MainWindow::openTasks() {
   auto fileName =
       QFileDialog::getOpenFileName(this,
