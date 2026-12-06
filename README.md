@@ -20,8 +20,9 @@
 библиотек.
 
 Проверено на Arch Linux / CachyOS (GCC 16, CMake 4, Qt 6.12, Botan 3.14).
-Windows и macOS в этом форке **не проверялись** - для них по-прежнему проще
-использовать готовые сборки из [релизов оригинала](https://github.com/alirzaev/dispatcher/releases/latest).
+Windows собирается и тестируется в CI (MSYS2 UCRT64); macOS не проверялся -
+для него проще использовать сборки из
+[релизов оригинала](https://github.com/alirzaev/dispatcher/releases/latest).
 
 # Релизы
 
