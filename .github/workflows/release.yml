@@ -101,13 +101,15 @@ jobs:
 
       - name: Checksums
         run: |
-          cd dist/windows
+          cd dist
           sha256sum dispatcher-windows-x86_64.zip > SHA256SUMS-windows
 
       - uses: actions/upload-artifact@v4
         with:
           name: dispatcher-windows-x86_64
-          path: dist/windows/*
+          path: |
+            dist/dispatcher-windows-x86_64.zip
+            dist/SHA256SUMS-windows
 
   release:
     needs: [linux, windows]
