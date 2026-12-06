@@ -59,7 +59,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist/linux
-          sha256sum *.AppImage > SHA256SUMS
+          sha256sum *.AppImage > SHA256SUMS-linux
 
       - uses: actions/upload-artifact@v4
         with:
@@ -102,7 +102,7 @@ jobs:
       - name: Checksums
         run: |
           cd dist/windows
-          sha256sum dispatcher-windows-x86_64.zip > SHA256SUMS
+          sha256sum dispatcher-windows-x86_64.zip > SHA256SUMS-windows
 
       - uses: actions/upload-artifact@v4
         with:

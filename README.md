@@ -34,8 +34,9 @@ git push origin v0.7.0
 
 GitHub Actions соберёт:
 
-- `dispatcher-linux-x86_64` — AppImage для `dispatcher` и `taskbuilder`, `SHA256SUMS`;
-- `dispatcher-windows-x86_64.zip` — оба `.exe` с Qt/Botan/MinGW DLL, `SHA256SUMS`.
+- `dispatcher-linux-x86_64` — AppImage для `dispatcher` и `taskbuilder`, `SHA256SUMS-linux`;
+- `dispatcher-windows-x86_64` — `dispatcher-windows-x86_64.zip` с обоими `.exe`,
+  Qt/Botan/MinGW DLL, `SHA256SUMS-windows`.
 
 Windows-сборка идёт через MSYS2 (MINGW64), Linux — через Qt 6, Botan 3 и
 `linuxdeploy`.
