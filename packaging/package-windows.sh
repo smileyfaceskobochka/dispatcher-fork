@@ -13,7 +13,7 @@ cp "$build_dir/dispatcher/dispatcher.exe" "$out_dir/"
 cp "$build_dir/taskbuilder/taskbuilder.exe" "$out_dir/"
 
 # Botan and the MinGW runtime are not part of Qt, so windeployqt misses them.
-prefix="${MSYSTEM_PREFIX:-/mingw64}"
+prefix="${MSYSTEM_PREFIX:-/ucrt64}"
 for dll in libbotan-3.dll libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll; do
     if [ -f "$prefix/bin/$dll" ]; then
         cp "$prefix/bin/$dll" "$out_dir/"

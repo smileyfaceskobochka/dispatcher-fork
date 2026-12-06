@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: |
@@ -23,7 +23,7 @@ jobs:
             libgl1-mesa-dev g++ git make python3 pkg-config
 
       - name: Cache Botan
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.local/botan3
           key: botan-3.14.1-${{ runner.os }}
@@ -61,7 +61,7 @@ jobs:
           cd dist/linux
           sha256sum *.AppImage > SHA256SUMS-linux
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dispatcher-linux-x86_64
           path: dist/linux/*
@@ -73,18 +73,18 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-toolchain
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-qt6-base
-            mingw-w64-x86_64-libbotan
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-libbotan
             zip
 
       - name: Configure
@@ -104,7 +104,7 @@ jobs:
           cd dist
           sha256sum dispatcher-windows-x86_64.zip > SHA256SUMS-windows
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dispatcher-windows-x86_64
           path: |
@@ -116,11 +116,11 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: artifacts/**/*
           generate_release_notes: true

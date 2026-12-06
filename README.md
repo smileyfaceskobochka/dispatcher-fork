@@ -38,7 +38,7 @@ GitHub Actions соберёт:
 - `dispatcher-windows-x86_64` — `dispatcher-windows-x86_64.zip` с обоими `.exe`,
   Qt/Botan/MinGW DLL, `SHA256SUMS-windows`.
 
-Windows-сборка идёт через MSYS2 (MINGW64), Linux — через Qt 6, Botan 3 и
+Windows-сборка идёт через MSYS2 (UCRT64), Linux — через Qt 6, Botan 3 и
 `linuxdeploy`.
 
 ## Что изменено
