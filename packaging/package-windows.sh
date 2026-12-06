@@ -9,6 +9,8 @@ zip_dir="$(dirname "$out_dir")"
 
 rm -rf "$out_dir"
 mkdir -p "$out_dir" "$zip_dir"
+out_dir="$(cd "$out_dir" && pwd)"
+zip_dir="$(cd "$zip_dir" && pwd)"
 
 cp "$build_dir/dispatcher/dispatcher.exe" "$out_dir/"
 cp "$build_dir/taskbuilder/taskbuilder.exe" "$out_dir/"
