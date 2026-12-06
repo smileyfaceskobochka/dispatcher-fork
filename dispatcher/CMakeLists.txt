@@ -6,7 +6,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt5 COMPONENTS Core Gui Widgets REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets)
 find_package(Botan REQUIRED)
 
 set(HEADERS
@@ -59,13 +59,8 @@ endif ()
 add_executable(dispatcher WIN32 MACOSX_BUNDLE ${HEADERS} ${SOURCES} ${FORMS} ${RESOURCES})
 
 target_include_directories(dispatcher PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../3rdparty")
-target_include_directories(dispatcher PRIVATE
-        "${Qt5Core_INCLUDE_DIRS}"
-        "${Qt5Gui_INCLUDE_DIRS}"
-        "${Qt5Widgets_INCLUDE_DIRS}"
-        )
 target_include_directories(dispatcher PRIVATE "${Botan_INCLUDE_DIRS}")
 
 target_link_libraries(dispatcher schedulers generator qtutils widgets)
-target_link_libraries(dispatcher Qt5::Core Qt5::Gui Qt5::Widgets)
+target_link_libraries(dispatcher Qt6::Core Qt6::Gui Qt6::Widgets)
 target_link_libraries(dispatcher "${Botan_LIBRARIES}")

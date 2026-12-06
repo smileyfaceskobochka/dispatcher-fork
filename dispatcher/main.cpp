@@ -1,6 +1,5 @@
 #include <QApplication>
 #include <QFontDatabase>
-#include <QLibraryInfo>
 #include <QTranslator>
 #include <QInputDialog>
 #include <QMessageBox>
@@ -9,7 +8,6 @@
 
 int main(int argc, char *argv[]) {
   QApplication a(argc, argv);
-  a.setAttribute(Qt::AA_DisableWindowContextHelpButton);
 
   QTranslator translator;
   if (translator.load("qt_ru", ":/translations")) {

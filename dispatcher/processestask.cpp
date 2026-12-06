@@ -324,7 +324,7 @@ void ProcessesTask::setupSignals() {
           &QPushButton::clicked,
           this,
           &ProcessesTask::nextRequest);
-  connect(ui->resetState, &QPushButton::clicked, this, [=]() {
+  connect(ui->resetState, &QPushButton::clicked, this, [this]() {
     _model.state = _model.task.state();
     refresh();
   });
@@ -336,10 +336,10 @@ void ProcessesTask::setupSignals() {
           QOverload<int>::of(&QSpinBox::valueChanged),
           this,
           &ProcessesTask::updateQueuesLists);
-  auto push1Handler = [=]() {
+  auto push1Handler = [this]() {
     pushToQueueHandler(ui->lineEditQueue1Push, ui->spinBoxQueue1);
   };
-  auto push2Handler = [=]() {
+  auto push2Handler = [this]() {
     pushToQueueHandler(ui->lineEditQueue2Push, ui->spinBoxQueue2);
   };
   connect(ui->pushButtonQueue1Push, &QPushButton::clicked, this, push1Handler);
@@ -348,10 +348,10 @@ void ProcessesTask::setupSignals() {
   connect(ui->pushButtonQueue2Push, &QPushButton::clicked, this, push2Handler);
   connect(
       ui->lineEditQueue2Push, &QLineEdit::returnPressed, this, push2Handler);
-  connect(ui->pushButtonQueue1Pop, &QPushButton::clicked, this, [=]() {
+  connect(ui->pushButtonQueue1Pop, &QPushButton::clicked, this, [this]() {
     popFromQueueHandler(ui->lineEditQueue1Pop, ui->spinBoxQueue1);
   });
-  connect(ui->pushButtonQueue2Pop, &QPushButton::clicked, this, [=]() {
+  connect(ui->pushButtonQueue2Pop, &QPushButton::clicked, this, [this]() {
     popFromQueueHandler(ui->lineEditQueue2Pop, ui->spinBoxQueue2);
   });
   connect(ui->processesTable,
@@ -359,7 +359,7 @@ void ProcessesTask::setupSignals() {
           this,
           &ProcessesTask::provideContextMenu);
   connect(
-      ui->listQueue1, &ReorderableListWidget::itemsOrderChanged, this, [=]() {
+      ui->listQueue1, &ReorderableListWidget::itemsOrderChanged, this, [this]() {
         currentActions.clear();
         _model.state = collectState();
         refresh();

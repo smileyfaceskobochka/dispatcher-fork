@@ -17,19 +17,19 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            cmake ninja-build qtbase5-dev libgl1-mesa-dev \
-            g++ git make python3 pkg-config
+            cmake ninja-build qt6-base-dev qt6-base-dev-tools qmake6-bin \
+            libgl1-mesa-dev g++ git make python3 pkg-config
 
       - name: Cache Botan
         uses: actions/cache@v4
         with:
           path: ~/.local/botan3
-          key: botan-3.13.0-${{ runner.os }}
+          key: botan-3.14.1-${{ runner.os }}
 
       - name: Build Botan 3
         run: |
           if [ ! -d "$HOME/.local/botan3" ]; then
-            git clone --depth 1 --branch 3.13.0 https://github.com/randombit/botan
+            git clone --depth 1 --branch 3.14.1 https://github.com/randombit/botan
             cd botan
             python3 configure.py \
               --prefix="$HOME/.local/botan3" \

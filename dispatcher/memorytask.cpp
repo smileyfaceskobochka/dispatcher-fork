@@ -1,5 +1,4 @@
 #include <QApplication>
-#include <QDesktopWidget>
 #include <QDebug>
 #include <QFont>
 #include <QListWidget>
@@ -51,7 +50,7 @@ MemoryTask::MemoryTask(const Models::MemoryModel &model, QWidget *parent)
   ui->labelRequestDescr->setFont(font);
 
   auto fixedFont = QFont("Cascadia Mono");
-  double logicalDpi = QApplication::desktop()->logicalDpiX();
+  double logicalDpi = logicalDpiX();
   fixedFont.setPointSizeF(10 * STANDARD_DPI / logicalDpi);
   ui->listMemBlocks->setFont(fixedFont);
   ui->listFreeBlocks->setFont(fixedFont);
@@ -64,7 +63,7 @@ MemoryTask::MemoryTask(const Models::MemoryModel &model, QWidget *parent)
           &MemoryTask::provideContextMenu);
   connect(
       ui->acceptRequest, &QPushButton::clicked, this, &MemoryTask::nextRequest);
-  connect(ui->resetState, &QPushButton::clicked, this, [=]() {
+  connect(ui->resetState, &QPushButton::clicked, this, [this]() {
     currentActions.clear();
     _model.state = _model.task.state();
     refresh();
@@ -72,7 +71,7 @@ MemoryTask::MemoryTask(const Models::MemoryModel &model, QWidget *parent)
   connect(ui->listFreeBlocks,
           &ReorderableListWidget::itemsOrderChanged,
           this,
-          [=]() {
+          [this]() {
             _model.state = collectState();
             refresh();
           });

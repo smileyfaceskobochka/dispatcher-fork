@@ -1,0 +1,124 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build qt6-base-dev qt6-base-dev-tools qmake6-bin \
+            libgl1-mesa-dev g++ git make python3 pkg-config
+
+      - name: Cache Botan
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/botan3
+          key: botan-3.14.1-${{ runner.os }}
+
+      - name: Build Botan 3
+        run: |
+          if [ ! -d "$HOME/.local/botan3" ]; then
+            git clone --depth 1 --branch 3.14.1 https://github.com/randombit/botan
+            cd botan
+            python3 configure.py \
+              --prefix="$HOME/.local/botan3" \
+              --without-documentation \
+              --build-targets=static
+            make -j"$(nproc)"
+            make install
+          fi
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$HOME/.local/botan3"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ./build/tests/tests
+
+      - name: Package
+        run: ./packaging/package-linux.sh build dist/linux
+
+      - name: Checksums
+        run: |
+          cd dist/linux
+          sha256sum *.AppImage > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispatcher-linux-x86_64
+          path: dist/linux/*
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-toolchain
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-qt6-base
+            mingw-w64-x86_64-libbotan
+            zip
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ./build/tests/tests.exe
+
+      - name: Package
+        run: ./packaging/package-windows.sh build dist/windows
+
+      - name: Checksums
+        run: |
+          cd dist/windows
+          sha256sum dispatcher-windows-x86_64.zip > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dispatcher-windows-x86_64
+          path: dist/windows/*
+
+  release:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*
+          generate_release_notes: true

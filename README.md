@@ -14,14 +14,31 @@
 Оригинальный репозиторий архивирован и больше не принимает изменения, поэтому
 исправления сборочных зависимостей живут здесь.
 
-Цель форка - собрать проект на современной системе: Botan 3, C++20, GCC 13+.
+Цель форка - собрать проект на современной системе: Qt 6, Botan 3, C++20, GCC 13+.
 Алгоритмы диспетчеризации и формат файла задания **не изменены**. Изменены только
 сборочные зависимости и несовместимые с новыми компиляторами части сторонних
 библиотек.
 
-Проверено на Arch Linux / CachyOS (GCC 16, CMake 4, Qt 5.15, Botan 3.13).
+Проверено на Arch Linux / CachyOS (GCC 16, CMake 4, Qt 6.12, Botan 3.14).
 Windows и macOS в этом форке **не проверялись** - для них по-прежнему проще
 использовать готовые сборки из [релизов оригинала](https://github.com/alirzaev/dispatcher/releases/latest).
+
+# Релизы
+
+Релиз собирается по тегу:
+
+```sh
+git tag v0.7.0
+git push origin v0.7.0
+```
+
+GitHub Actions соберёт:
+
+- `dispatcher-linux-x86_64` — AppImage для `dispatcher` и `taskbuilder`, `SHA256SUMS`;
+- `dispatcher-windows-x86_64.zip` — оба `.exe` с Qt/Botan/MinGW DLL, `SHA256SUMS`.
+
+Windows-сборка идёт через MSYS2 (MINGW64), Linux — через Qt 6, Botan 3 и
+`linuxdeploy`.
 
 ## Что изменено
 
@@ -33,6 +50,15 @@ Windows и macOS в этом форке **не проверялись** - для
 - **`cmake/Modules/FindBotan.cmake`.** Botan 3 убрал umbrella-заголовок
   `botan/botan.h`, поэтому исходный поиск ничего не находил. Теперь ищется
   `botan/cipher_mode.h` в `botan-3`/`botan-2`.
+
+- **Qt 6 вместо Qt 5.** Цели CMake переведены на `Qt6::Core`, `Qt6::Gui`,
+  `Qt6::Widgets`. Удалён `QDesktopWidget` (его больше нет в Qt 6), DPI берётся у
+  виджета; убран `Qt::AA_DisableWindowContextHelpButton`, также удалённый в
+  Qt 6.
+
+- **Удалены устаревшие конструкции C++.** Лямбды с неявным захватом `this`
+  (`[=]`) заменены на `[this]`; обновлён встроенный `nlohmann::json` до 3.12.0,
+  который больше не использует устаревшие `std::is_pod` и `<ciso646>`.
 
 - **C++20 вместо C++17** во всех таргетах - Botan 3 требует C++20.
 
@@ -81,11 +107,11 @@ Windows и macOS в этом форке **не проверялись** - для
 
 - CMake 3.16 или новее
 
-- Qt 5.12 или новее
+- Qt 6.2 или новее
 
 - Botan (криптографическая библиотека) 3.x
 
-- Visual Studio 2017 или новее со следующими компонентами:
+- Visual Studio 2019 или новее со следующими компонентами:
 
   - Разработка классических приложений на C++
 
@@ -94,7 +120,7 @@ Windows и macOS в этом форке **не проверялись** - для
 vcpkg:
 
 ```
-vcpkg install qt5-base botan
+vcpkg install qtbase botan
 ```
 
 > В этом форке требуется Botan 3 и C++20. Если vcpkg ставит Botan 2,
@@ -107,11 +133,11 @@ vcpkg install qt5-base botan
 
 - CMake 3.16 или новее
 
-- Qt 5.14 или новее
+- Qt 6.2 или новее
 
 - Botan (криптографическая библиотека) 3.x
 
-- Xcode 10 (Command Line Tools)
+- Xcode 12 (Command Line Tools)
 
 Homebrew:
 
@@ -125,14 +151,14 @@ brew install cmake qt botan
 
 - CMake 3.16 или новее
 
-- Qt 5.12 или новее
+- Qt 6.2 или новее
 
 - Botan (криптографическая библиотека) **3.x**
 
 - g++ 10 или новее с поддержкой C++20
 
 ```sh
-sudo pacman -S --needed base-devel cmake ninja qt5-base botan
+sudo pacman -S --needed base-devel cmake ninja qt6-base botan
 ```
 
 ### Linux (Ubuntu / Debian)
@@ -141,24 +167,27 @@ sudo pacman -S --needed base-devel cmake ninja qt5-base botan
 
 - CMake 3.16 или новее
 
-- Qt 5.12 или новее
+- Qt 6.2 или новее
 
 - Botan (криптографическая библиотека) **3.x**
 
 - g++ 10 или новее с поддержкой C++20
 
 ```sh
-sudo apt install build-essential cmake ninja-build qtbase5-dev
+sudo apt install build-essential cmake ninja-build qt6-base-dev \
+                 qt6-base-dev-tools qmake6-bin
 ```
 
 > В дистрибутивах, где в репозитории лежит только Botan 2, требуется сборка
 > Botan 3 из исходников в отдельный префикс:
 >
 > ```sh
-> git clone --depth 1 --branch 3.13.0 https://github.com/randombit/botan
-> cmake -S botan -B botan/build -GNinja -DCMAKE_BUILD_TYPE=Release \
->       -DCMAKE_INSTALL_PREFIX="$HOME/.local/botan3"
-> cmake --build botan/build && cmake --install botan/build
+> git clone --depth 1 --branch 3.14.1 https://github.com/randombit/botan
+> cd botan
+> python3 configure.py --prefix="$HOME/.local/botan3" \
+>       --without-documentation --build-targets=static
+> make -j"$(nproc)" && make install
+> cd ..
 > ```
 >
 > ```sh
@@ -168,7 +197,7 @@ sudo apt install build-essential cmake ninja-build qtbase5-dev
 ## Используемые сторонние библиотеки
 
 - [Catch2 2.12.2](https://github.com/catchorg/Catch2)
-- [nlohmann::json 3.7.3](https://github.com/nlohmann/json)
+- [nlohmann::json 3.12.0](https://github.com/nlohmann/json)
 - [Mapbox Variant 1.1.6](https://github.com/mapbox/variant)
 - [TartanLlama optional 1.0.0](https://github.com/TartanLlama/optional)
 
