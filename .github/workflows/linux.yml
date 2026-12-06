@@ -1,0 +1,48 @@
+name: Linux
+
+on:
+  push:
+    branches: [master, chore/clean-fork]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build qtbase5-dev g++ git
+
+      - name: Cache Botan
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/botan3
+          key: botan-3.13.0-${{ runner.os }}
+
+      - name: Build Botan 3
+        run: |
+          if [ ! -d "$HOME/.local/botan3" ]; then
+            git clone --depth 1 --branch 3.13.0 https://github.com/randombit/botan
+            cmake -S botan -B botan/build -GNinja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DCMAKE_INSTALL_PREFIX="$HOME/.local/botan3"
+            cmake --build botan/build
+            cmake --install botan/build
+          fi
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -GNinja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$HOME/.local/botan3"
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ./build/tests/tests

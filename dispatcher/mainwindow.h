@@ -23,17 +23,6 @@ public:
 
   ~MainWindow() override;
 
-#ifdef DISPATCHER_SCREENSHOT
-  /**
-   *  @brief Служебный метод для снятия скриншотов вкладок без участия
-   *  пользователя. Компилируется только при DISPATCHER_SCREENSHOT.
-   *
-   *  @param fileName Файл задания для открытия (.ejson).
-   *  @param outDir Каталог, куда записать PNG-скриншоты вкладок.
-   */
-  void captureTasks(const QString &fileName, const QString &outDir) const;
-#endif
-
 private:
   Ui::MainWindow *ui;
 

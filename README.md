@@ -1,17 +1,20 @@
 # Модель диспетчера задач операционной системы
 
+[![Linux build](https://github.com/smileyfaceskobochka/dispatcher-fork/actions/workflows/linux.yml/badge.svg)](https://github.com/smileyfaceskobochka/dispatcher-fork/actions/workflows/linux.yml)
+
 Программная модель диспетчера задач для лабораторной работы по дисциплине "Операционные системы"
 
 Руководство пользователя: [HTML](https://alirzaev.github.io/dispatcher/user-manual), [PDF](https://alirzaev.github.io/dispatcher/user-manual.pdf)
 
-Загрузки: https://github.com/alirzaev/dispatcher/releases/latest
+Сборки оригинала: https://github.com/alirzaev/dispatcher/releases/latest
 
-# Это форк
+# О форке
 
-Форк [alirzaev/dispatcher](https://github.com/alirzaev/dispatcher) (оригинальный
-репозиторий архивирован и больше не поддерживается). Цель форка - собрать проект
-на современной системе: Botan 3, C++20, GCC 13+.
+Это поддерживаемый форк [alirzaev/dispatcher](https://github.com/alirzaev/dispatcher).
+Оригинальный репозиторий архивирован и больше не принимает изменения, поэтому
+исправления сборочных зависимостей живут здесь.
 
+Цель форка - собрать проект на современной системе: Botan 3, C++20, GCC 13+.
 Алгоритмы диспетчеризации и формат файла задания **не изменены**. Изменены только
 сборочные зависимости и несовместимые с новыми компиляторами части сторонних
 библиотек.
@@ -76,7 +79,7 @@ Windows и macOS в этом форке **не проверялись** - для
 
 ### Windows
 
-- CMake 3.10 или новее
+- CMake 3.16 или новее
 
 - Qt 5.12 или новее
 
@@ -102,7 +105,7 @@ vcpkg install qt5-base botan
 
 - Минимальная версия macOS - 10.13
 
-- CMake 3.10 или новее
+- CMake 3.16 или новее
 
 - Qt 5.14 или новее
 
@@ -120,7 +123,7 @@ brew install cmake qt botan
 
 ### Linux (Arch / CachyOS)
 
-- CMake 3.10 или новее
+- CMake 3.16 или новее
 
 - Qt 5.12 или новее
 
@@ -136,7 +139,7 @@ sudo pacman -S --needed base-devel cmake ninja qt5-base botan
 
 - Минимальная версия Ubuntu - 20.04
 
-- CMake 3.10 или новее
+- CMake 3.16 или новее
 
 - Qt 5.12 или новее
 
@@ -175,7 +178,7 @@ sudo apt install build-essential cmake ninja-build qtbase5-dev
 
 ## Сборка
 
-Проект собирается штатными средствами Qt: либо открываем `CMkaeLists.txt` через QtCreator, либо
+Проект собирается штатными средствами Qt: либо открываем `CMakeLists.txt` через QtCreator, либо
 собираем с помощью CMake:
 
 ```sh
@@ -212,6 +215,14 @@ cmake --build build
 ключ шифрования файлов задания, поэтому менять его после начала работы нельзя:
 сохранённые с другим именем файлы не откроются.
 
+## Тесты
+
+```sh
+./build/tests/tests
+```
+
+Тесты проверяют алгоритмы диспетчеризации и не требуют Qt-приложения.
+
 # Сборка руководства пользователя
 
 ## Необходимые компоненты
@@ -246,4 +257,11 @@ pandoc -f docbook -t <output format> -o <output file> index.docbook
 Задания, которые генерируются самой программой, сохраняются в файл `dispatcher.json` во временной папке пользователя.
 Открыть данную папку в стандартном файловом менеджере можно через меню программной модели:
 "Справка" > "Устранение неполадок" > "Открыть временную папку".
-При составлении [issue](https://github.com/alirzaev/dispatcher/issues), пожалуйста, прикрепите этот файл тоже.
+При составлении [issue](https://github.com/smileyfaceskobochka/dispatcher-fork/issues), пожалуйста, прикрепите этот файл тоже.
+
+# Лицензия
+
+У оригинального проекта нет файла лицензии. Этот форк не меняет правовой статус
+кода и не даёт дополнительных прав на распространение бинарников. Если нужен
+публичный релиз или перенос изменений в другой проект, сначала свяжитесь с
+автором оригинала.
