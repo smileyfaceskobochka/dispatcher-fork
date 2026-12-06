@@ -175,7 +175,7 @@ sudo pacman -S --needed base-devel cmake ninja qt6-base botan
 
 ```sh
 sudo apt install build-essential cmake ninja-build qt6-base-dev \
-                 qt6-base-dev-tools qmake6-bin
+                 qt6-base-dev-tools qmake6
 ```
 
 > В дистрибутивах, где в репозитории лежит только Botan 2, требуется сборка
